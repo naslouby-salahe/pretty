@@ -492,7 +492,7 @@ func BenchmarkJSONCompact(t *testing.B) {
 func TestPrettyNoSpaceAfterNewline(t *testing.T) {
 	json := `[{"foo":1,"bar":2},{"foo":3,"bar":4}]`
 	json = string(Pretty([]byte(json)))
-	if strings.Index(json, " \n") != -1 {
+	if strings.Contains(json, " \n") {
 		t.Fatal("found a space followed by a newline, which should not be allowed")
 	}
 }
@@ -638,5 +638,18 @@ func TestSingleLineObjects(t *testing.T) {
 }
 ` {
 		t.Fatalf("invalid output")
+	}
+}
+
+func nested(n int) string {
+	return strings.Repeat("[", n) + "1" + strings.Repeat("]", n)
+}
+
+func TestMaxDepth(t *testing.T) {
+	if len(Pretty([]byte(nested(10000)))) == 0 {
+		t.Fatal()
+	}
+	if len(Pretty([]byte(nested(10001)))) != 0 {
+		t.Fatal()
 	}
 }
