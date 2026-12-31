@@ -550,6 +550,31 @@ func TestSpec(t *testing.T) {
 	}
 }
 
+func TestSpecBlockCommentAtEnd(t *testing.T) {
+	for _, test := range []struct {
+		input string
+		want  string
+	}{
+		{"{}/*", "{}  "},
+		{"{}/*x", "{}   "},
+		{"{}/*x\n", "{}   \n"},
+		{"{}/*\r\nx\t", "{}  \r\n \t"},
+		{"{}/*x*", "{}    "},
+		{"{}/*x*y*/", "{}       "},
+		{"[1,/*x*y*/]", "[1        ]"},
+	} {
+		if got := Spec(test.input); got != test.want {
+			t.Errorf("Spec(%q) = %q, want %q", test.input, got, test.want)
+		}
+		if got := string(Spec([]byte(test.input))); got != test.want {
+			t.Errorf("Spec([]byte(%q)) = %q, want %q", test.input, got, test.want)
+		}
+		if got := string(SpecInPlace([]byte(test.input))); got != test.want {
+			t.Errorf("SpecInPlace([]byte(%q)) = %q, want %q", test.input, got, test.want)
+		}
+	}
+}
+
 func TestStableSort10(t *testing.T) {
 	expect := `{"key":"abc","key":"bbb","key":"rrr","key":"value","key3":3}`
 	jsons := []string{

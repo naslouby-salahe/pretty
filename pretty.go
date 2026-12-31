@@ -672,8 +672,8 @@ func spec[T string | []byte](src T, dst []byte) T {
 				if src[i+1] == '*' {
 					dst = append(dst, ' ', ' ')
 					i += 2
-					for ; i < len(src)-1; i++ {
-						if src[i] == '*' && src[i+1] == '/' {
+					for ; i < len(src); i++ {
+						if src[i] == '*' && i+1 < len(src) && src[i+1] == '/' {
 							dst = append(dst, ' ', ' ')
 							i++
 							break
